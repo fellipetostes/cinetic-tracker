@@ -17,6 +17,12 @@ const STANDARDS = {
 const MAIN_LIFTS = ["bench", "squat", "deadlift", "ohp"];
 const LIFT_NAMES = { bench: "Bench press", squat: "Squat", deadlift: "Deadlift", ohp: "Overhead press" };
 const SHORT_NAMES = { bench: "Bench", squat: "Squat", deadlift: "Deadlift", ohp: "OHP" };
+// Pick-list extras: logged by name, so they chart without an ideal line.
+const EXTRA_LIFTS = [
+  "Incline bench press", "Romanian deadlift", "Front squat", "Leg press", "Lunges", "Hip thrust",
+  "Barbell row", "Lat pulldown", "Pull-up", "Seated cable row", "Dumbbell shoulder press", "Lateral raise",
+  "Dumbbell curl", "Triceps pushdown", "Chest fly", "Calf raise",
+];
 const CUSTOM = "__custom";
 // Weeks for the ideal curve to cover ~63% of the gap from beginner to intermediate.
 const IDEAL_TIME_CONSTANT_WEEKS = 20;
@@ -29,7 +35,7 @@ const state = {
   lift: "bench",
   sessions: loadSessions(),
   routines: loadRoutines(),
-  template: "last", // "last" | "blank" | a routine id: what the session form starts from
+  template: "blank", // "blank" | "last" | a routine id: what the session form starts from
 };
 
 // Epley estimate of a one-rep max.
@@ -246,17 +252,12 @@ const hintEl = document.getElementById("template-hint");
 const routineMsg = document.getElementById("routine-msg");
 const logForm = document.getElementById("log");
 
-// Three starter routines that match the demo sessions. People can save their own.
-function demoRoutines() {
-  return [
-    { id: "r-push", name: "Push", exercises: [{ lift: "bench", sets: 3, reps: 5 }, { lift: "ohp", sets: 3, reps: 6 }] },
-    { id: "r-legs", name: "Legs", exercises: [{ lift: "squat", sets: 3, reps: 5 }, { lift: "deadlift", sets: 3, reps: 5 }] },
-    { id: "r-full", name: "Full body", exercises: [{ lift: "bench", sets: 3, reps: 8 }, { lift: "squat", sets: 3, reps: 8 }, { lift: "Barbell row", sets: 3, reps: 8 }] },
-  ];
-}
+// Routines are made only by the user. Earlier versions saved three starter ones; drop those.
 function loadRoutines() {
-  let r = store.get(K.routines, null);
-  if (!r) { r = demoRoutines(); store.set(K.routines, r); }
+  // Declared inside: this runs while `state` is built, before top-level consts below it exist.
+  const oldPresetIds = ["r-push", "r-legs", "r-full"];
+  const r = (store.get(K.routines, null) || []).filter((x) => !oldPresetIds.includes(x.id));
+  store.set(K.routines, r);
   return r;
 }
 
@@ -288,7 +289,8 @@ function addRow(data = {}) {
   row.innerHTML = `
     <div class="ex-top">
       <select name="lift" aria-label="Exercise">
-        ${MAIN_LIFTS.map((l) => `<option value="${l}">${LIFT_NAMES[l]}</option>`).join("")}
+        <optgroup label="Main lifts">${MAIN_LIFTS.map((l) => `<option value="${l}">${LIFT_NAMES[l]}</option>`).join("")}</optgroup>
+        <optgroup label="More exercises">${EXTRA_LIFTS.map((l) => `<option value="${l}">${l}</option>`).join("")}</optgroup>
         <option value="${CUSTOM}">Other exercise…</option>
       </select>
       <button type="button" class="icon-btn" data-remove aria-label="Remove exercise">&times;</button>
@@ -302,7 +304,7 @@ function addRow(data = {}) {
   const sel = row.querySelector('[name="lift"]');
   const custom = row.querySelector('[name="custom"]');
   if (data.lift) {
-    if (MAIN_LIFTS.includes(data.lift)) sel.value = data.lift;
+    if (MAIN_LIFTS.includes(data.lift) || EXTRA_LIFTS.includes(data.lift)) sel.value = data.lift;
     else { sel.value = CUSTOM; custom.hidden = false; custom.required = true; custom.value = data.lift; }
   }
   if (data.sets) row.querySelector('[name="sets"]').value = data.sets;
@@ -347,7 +349,7 @@ function renderTemplates() {
   const routine = state.routines.find((r) => r.id === state.template);
   document.getElementById("delete-routine").hidden = !routine;
   hintEl.textContent =
-    state.template === "blank" ? "Starting from scratch." :
+    state.template === "blank" ? "Pick the exercises you did and add as many as you need. Save the session as a routine to reuse it." :
     routine ? `Weights are from the last time you did ${routine.name}. Change what's different.` :
     "Filled in from your last session. Change what's different.";
 }
@@ -417,7 +419,7 @@ document.getElementById("save-routine").addEventListener("click", () => {
 document.getElementById("delete-routine").addEventListener("click", () => {
   state.routines = state.routines.filter((r) => r.id !== state.template);
   store.set(K.routines, state.routines);
-  applyTemplate("last");
+  applyTemplate("blank");
 });
 
 logForm.addEventListener("submit", (e) => {
@@ -460,16 +462,14 @@ document.getElementById("sessions").addEventListener("click", (e) => {
 
 document.getElementById("reset").addEventListener("click", () => {
   state.sessions = demoSessions();
-  state.routines = demoRoutines();
   store.set(K.sessions, state.sessions);
-  store.set(K.routines, state.routines);
   state.lift = "bench";
-  applyTemplate("last");
+  applyTemplate("blank");
   renderAll();
 });
 
 chartDefaults();
-applyTemplate("last");
+applyTemplate("blank");
 renderAll();
 onThemeChange(renderChart);
 initProfileDialog(renderAll);
