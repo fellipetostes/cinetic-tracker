@@ -118,6 +118,54 @@
     </div>
   </section>
 
+  <section id="faq">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Questions</h2>
+          <p>Ask anything about the diet tracker, or check the common questions first.</p>
+        </div>
+      </div>
+      <div class="grid grid-2 faq-layout">
+        <form class="card ask" data-ask="Diet">
+          <h3>Ask a question</h3>
+          <label>Your question
+            <textarea name="question" rows="5" maxlength="1000" required placeholder="What would you like to know?"></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit" style="width:100%">Send question</button>
+          <p class="hint" data-ask-msg aria-live="polite">Opens your email app with the question ready to send.</p>
+        </form>
+        <div>
+          <h3 class="faq-title">Common questions</h3>
+          <details class="card faq">
+            <summary>How is the predicted weight worked out?</summary>
+            <p>It starts at your first weigh-in and moves about 1 kg for every 7,700 kcal of total surplus or deficit you log.</p>
+          </details>
+          <details class="card faq">
+            <summary>Why do my measured and predicted weight lines drift apart?</summary>
+            <p>Usually the logged calories are off: portions guessed low, or burn guessed high. Water weight also makes daily readings jump.</p>
+          </details>
+          <details class="card faq">
+            <summary>What if I log the same day twice?</summary>
+            <p>Each day holds one entry. Saving a date again replaces it, and picking a date you already logged loads its numbers so you can edit them.</p>
+          </details>
+          <details class="card faq">
+            <summary>What counts as calories burned?</summary>
+            <p>Whatever your watch, app or estimate says you burn in the day. Use the same source every day so the balance stays consistent.</p>
+          </details>
+          <details class="card faq">
+            <summary>Is the chart showing my data?</summary>
+            <p>At first it shows demo data. Logging a day replaces that day's demo numbers with yours.</p>
+          </details>
+          <details class="card faq">
+            <summary>Where is my data stored?</summary>
+            <p>Only in this browser, on this device. Nothing is uploaded. Clearing your browser data deletes it.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="container">
       <span>&copy; 2026 Cinetic</span>
