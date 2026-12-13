@@ -8,7 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `gym.js` and `diet.js` each declare their own top-level `const state`, `toUnit`, `fromUnit` and `fmtW`, so they cannot be loaded on the same page.
 - Do not add a weight input to the gym page.
 - The profile dialog blocks the page until saved. Any element with `data-edit-profile` reopens it through one delegated click handler. `profileOrDefault()` supplies a fallback so the page can render behind the dialog.
-- Both `demoDiet()` and `demoSessions()` are seeded but anchored to today's date, so they always end on the current day.
+- `demoDiet()` is seeded but anchored to today's date, so it always ends on the current day. The gym page has no demo data: every session and routine is the user's own, and old demo sessions (`demo-` ids) and untouched preset routines are dropped on load.
+- Gym exercises come only from the pick-list (`MAIN_LIFTS` + `EXTRA_LIFTS`); there is no free-text exercise.
 - Convert with `toUnit`/`fromUnit`, and never store converted values.
 - If you change the shape of any stored data, bump the `k2-` prefix. There is no migration, and old browsers would otherwise load incompatible data.
 - Routines (`K.routines`) store only lift, sets and reps, never weights.
