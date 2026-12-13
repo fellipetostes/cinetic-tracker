@@ -24,6 +24,22 @@ const store = {
   },
 };
 
+// Where the question boxes send to (it's public in the page source).
+const QUESTIONS_EMAIL = "lipe13052006@gmail.com";
+
+// No server: "sending" a question opens the visitor's email app with it written out.
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest("[data-ask]");
+  if (!form) return;
+  e.preventDefault();
+  const question = form.question.value.trim();
+  const msg = form.querySelector("[data-ask-msg]");
+  if (!question) { msg.textContent = "Write your question first."; form.question.focus(); return; }
+  const subject = `Cinetic question: ${form.dataset.ask} tracker`;
+  location.href = `mailto:${QUESTIONS_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(question)}`;
+  msg.innerHTML = `Your email app should open with the question ready. Nothing opened? Email <a href="mailto:${QUESTIONS_EMAIL}">${QUESTIONS_EMAIL}</a>.`;
+});
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 

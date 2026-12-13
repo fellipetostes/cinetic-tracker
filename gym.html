@@ -30,7 +30,7 @@
       <p class="lead">Log whole sessions with as many exercises as you did, watch each lift climb on its own chart, and compare it with the typical progress curve for someone your weight.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#log">Log a session</a>
-        <a class="btn btn-ghost" href="#progress">See the demo chart</a>
+        <a class="btn btn-ghost" href="#progress">See your progress</a>
       </div>
     </div>
   </header>
@@ -40,7 +40,7 @@
       <div class="card feature">
         <div class="icon">&#9998;</div>
         <h3>Log the whole session</h3>
-        <p>Add every exercise you did: sets, reps and weight in kg or lb. Name your own exercises too.</p>
+        <p>Add every exercise you did: sets, reps and weight in kg or lb. Pick exercises from a list of 20.</p>
       </div>
       <div class="card feature">
         <div class="icon">&#8599;</div>
@@ -60,7 +60,7 @@
       <div class="section-head">
         <div>
           <h2>Your progress</h2>
-          <p>Demo data is preloaded. Log a session to see the chart update.</p>
+          <p>Each lift gets its own chart as you log sessions.</p>
         </div>
         <div class="segmented" role="group" aria-label="Units">
           <button type="button" data-unit="kg" aria-pressed="true">kg</button>
@@ -115,6 +115,58 @@
             <h3>Recent sessions</h3>
             <div id="sessions"></div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Questions</h2>
+          <p>Ask anything about the gym tracker, or check the common questions first.</p>
+        </div>
+      </div>
+      <div class="grid grid-2 faq-layout">
+        <form class="card ask" data-ask="Gym">
+          <h3>Ask a question</h3>
+          <label>Your question
+            <textarea name="question" rows="5" maxlength="1000" required placeholder="What would you like to know?"></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit" style="width:100%">Send question</button>
+          <p class="hint" data-ask-msg aria-live="polite">Opens your email app with the question ready to send.</p>
+        </form>
+        <div>
+          <h3 class="faq-title">Common questions</h3>
+          <details class="card faq">
+            <summary>How is my one-rep max estimated?</summary>
+            <p>From your heaviest set of the day with the Epley formula: weight &times; (1 + reps / 30). A single rep counts as is. It's an estimate, so sets of 1&ndash;10 reps give the most reliable number.</p>
+          </details>
+          <details class="card faq">
+            <summary>What is the ideal progress line?</summary>
+            <p>It starts at the beginner strength standard for your bodyweight and curves toward the intermediate standard, covering most of that gap in about a year of steady training.</p>
+          </details>
+          <details class="card faq">
+            <summary>Why don't some exercises have an ideal line?</summary>
+            <p>Strength standards exist only for bench press, squat, deadlift and overhead press. Other exercises still chart your estimated one-rep max.</p>
+          </details>
+          <details class="card faq">
+            <summary>Can I add an exercise that's not on the list?</summary>
+            <p>Not yet. Pick the closest one from the list, or send the name with the form here and we'll consider adding it.</p>
+          </details>
+          <details class="card faq">
+            <summary>How do routines work?</summary>
+            <p>Name a session and tap save as routine. It keeps the exercises, sets and reps. Next time you pick it, the weights fill in from the last time you did it.</p>
+          </details>
+          <details class="card faq">
+            <summary>Where does my bodyweight come from?</summary>
+            <p>From the daily weigh-in on the Diet page. It's used for the strength level and the ideal line.</p>
+          </details>
+          <details class="card faq">
+            <summary>Where is my data stored?</summary>
+            <p>Only in this browser, on this device. Nothing is uploaded. Clearing your browser data deletes it.</p>
+          </details>
         </div>
       </div>
     </div>

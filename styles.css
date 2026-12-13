@@ -105,8 +105,8 @@ section { padding: 32px 0; }
 /* Forms */
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 label { display: block; font-size: .85rem; font-weight: 500; color: var(--muted); margin-bottom: 10px; }
-input, select { display: block; width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); color: var(--text); font: inherit; font-size: .95rem; }
-input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input, select, textarea { display: block; width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); color: var(--text); font: inherit; font-size: .95rem; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .card h3 { font-size: 1.05rem; margin-bottom: 14px; }
 .hint { font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
 
@@ -216,6 +216,11 @@ html { scroll-behavior: smooth; }
   .mini-chart { height: 200px; }
   .hero-actions .btn { flex: 1 1 100%; }
 }
+
+/* Ask a question + common questions (stacks on phones: form first, questions below) */
+.faq-layout { align-items: start; }
+.ask textarea { resize: vertical; min-height: 110px; }
+.faq-title { font-size: 1.05rem; margin: 4px 0 12px; }
 
 /* Session templates */
 .template-bar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
