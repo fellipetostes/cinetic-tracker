@@ -17,7 +17,12 @@ const STANDARDS = {
 const MAIN_LIFTS = ["bench", "squat", "deadlift", "ohp"];
 const LIFT_NAMES = { bench: "Bench press", squat: "Squat", deadlift: "Deadlift", ohp: "Overhead press" };
 const SHORT_NAMES = { bench: "Bench", squat: "Squat", deadlift: "Deadlift", ohp: "OHP" };
-const CUSTOM = "__custom";
+// Pick-list extras: logged by name, so they chart without an ideal line.
+const EXTRA_LIFTS = [
+  "Incline bench press", "Romanian deadlift", "Front squat", "Leg press", "Lunges", "Hip thrust",
+  "Barbell row", "Lat pulldown", "Pull-up", "Seated cable row", "Dumbbell shoulder press", "Lateral raise",
+  "Dumbbell curl", "Triceps pushdown", "Chest fly", "Calf raise",
+];
 // Weeks for the ideal curve to cover ~63% of the gap from beginner to intermediate.
 const IDEAL_TIME_CONSTANT_WEEKS = 20;
 
@@ -29,7 +34,7 @@ const state = {
   lift: "bench",
   sessions: loadSessions(),
   routines: loadRoutines(),
-  template: "last", // "last" | "blank" | a routine id: what the session form starts from
+  template: "blank", // "blank" | "last" | a routine id: what the session form starts from
 };
 
 // Epley estimate of a one-rep max.
@@ -38,40 +43,10 @@ const toUnit = (kg) => (state.unit === "kg" ? kg : kg * KG_TO_LB);
 const fromUnit = (v) => (state.unit === "kg" ? v : v / KG_TO_LB);
 const fmtW = (kg, digits = 1) => `${+toUnit(kg).toFixed(digits)} ${state.unit}`;
 
-function demoSessions() {
-  const rand = seeded(42);
-  const start = addDays(new Date(), -7 * 15);
-  // Weekly trend per lift: starting weight (kg) and gain per week.
-  const trend = {
-    bench: [50, 1.6], ohp: [30, 0.8], squat: [65, 2.6], deadlift: [85, 3.1], "Barbell row": [40, 1.2],
-  };
-  const at = (lift, week, factor = 1) => {
-    const [w0, gain] = trend[lift];
-    const raw = (w0 + gain * week * (1 - week / 50) + (rand() - 0.5) * 3) * factor;
-    return Math.round(raw / 2.5) * 2.5;
-  };
-  const ex = (lift, week, sets, reps, factor) => ({ lift, sets, reps, weight: at(lift, week, factor) });
-
-  const sessions = [];
-  for (let week = 0; week < 16; week++) {
-    const days = [
-      { day: 0, name: "Push", exercises: [ex("bench", week, 3, 5), ex("ohp", week, 3, 6)] },
-      { day: 2, name: "Legs", exercises: [ex("squat", week, 3, 5), ex("deadlift", week, 3, 5)] },
-      // Lighter, higher-rep day: same lifts at ~92% for 8 reps, plus rows.
-      { day: 4, name: "Full body", exercises: [ex("bench", week, 3, 8, 0.92), ex("squat", week, 3, 8, 0.92), ex("Barbell row", week, 3, 8)] },
-    ];
-    for (const d of days) {
-      const date = addDays(start, week * 7 + d.day);
-      if (date > new Date()) continue;
-      sessions.push({ id: `demo-${week}-${d.day}`, date: isoDate(date), name: d.name, exercises: d.exercises });
-    }
-  }
-  return sessions;
-}
-
 function loadSessions() {
-  let s = store.get(K.sessions, null);
-  if (!s) { s = demoSessions(); store.set(K.sessions, s); }
+  // Only sessions the user logged; drop the demo ones older versions seeded.
+  const s = (store.get(K.sessions, null) || []).filter((x) => !String(x.id).startsWith("demo-"));
+  store.set(K.sessions, s);
   return s;
 }
 
@@ -246,17 +221,18 @@ const hintEl = document.getElementById("template-hint");
 const routineMsg = document.getElementById("routine-msg");
 const logForm = document.getElementById("log");
 
-// Three starter routines that match the demo sessions. People can save their own.
-function demoRoutines() {
-  return [
-    { id: "r-push", name: "Push", exercises: [{ lift: "bench", sets: 3, reps: 5 }, { lift: "ohp", sets: 3, reps: 6 }] },
-    { id: "r-legs", name: "Legs", exercises: [{ lift: "squat", sets: 3, reps: 5 }, { lift: "deadlift", sets: 3, reps: 5 }] },
-    { id: "r-full", name: "Full body", exercises: [{ lift: "bench", sets: 3, reps: 8 }, { lift: "squat", sets: 3, reps: 8 }, { lift: "Barbell row", sets: 3, reps: 8 }] },
-  ];
-}
+// Routines are made only by the user. Earlier versions saved three starter ones; drop those.
 function loadRoutines() {
-  let r = store.get(K.routines, null);
-  if (!r) { r = demoRoutines(); store.set(K.routines, r); }
+  // Declared inside: this runs while `state` is built, before top-level consts below it exist.
+  // Only drop a preset nobody changed: saving under its name keeps its id but edits the exercises.
+  const oldPresets = {
+    "r-push": [{ lift: "bench", sets: 3, reps: 5 }, { lift: "ohp", sets: 3, reps: 6 }],
+    "r-legs": [{ lift: "squat", sets: 3, reps: 5 }, { lift: "deadlift", sets: 3, reps: 5 }],
+    "r-full": [{ lift: "bench", sets: 3, reps: 8 }, { lift: "squat", sets: 3, reps: 8 }, { lift: "Barbell row", sets: 3, reps: 8 }],
+  };
+  const untouched = (x) => oldPresets[x.id] && JSON.stringify(x.exercises) === JSON.stringify(oldPresets[x.id]);
+  const r = (store.get(K.routines, null) || []).filter((x) => !untouched(x));
+  store.set(K.routines, r);
   return r;
 }
 
@@ -288,22 +264,21 @@ function addRow(data = {}) {
   row.innerHTML = `
     <div class="ex-top">
       <select name="lift" aria-label="Exercise">
-        ${MAIN_LIFTS.map((l) => `<option value="${l}">${LIFT_NAMES[l]}</option>`).join("")}
-        <option value="${CUSTOM}">Other exercise…</option>
+        <optgroup label="Main lifts">${MAIN_LIFTS.map((l) => `<option value="${l}">${LIFT_NAMES[l]}</option>`).join("")}</optgroup>
+        <optgroup label="More exercises">${EXTRA_LIFTS.map((l) => `<option value="${l}">${l}</option>`).join("")}</optgroup>
       </select>
       <button type="button" class="icon-btn" data-remove aria-label="Remove exercise">&times;</button>
     </div>
-    <input type="text" name="custom" maxlength="40" placeholder="Exercise name" aria-label="Exercise name" hidden>
     <div class="ex-nums">
       <label>Sets<input type="number" name="sets" min="1" max="20" value="3" required></label>
       <label>Reps<input type="number" name="reps" min="1" max="30" value="5" required></label>
       <label><span class="wl">Weight (${state.unit})</span><input type="number" name="weight" min="0.5" step="0.5" required></label>
     </div>`;
   const sel = row.querySelector('[name="lift"]');
-  const custom = row.querySelector('[name="custom"]');
   if (data.lift) {
-    if (MAIN_LIFTS.includes(data.lift)) sel.value = data.lift;
-    else { sel.value = CUSTOM; custom.hidden = false; custom.required = true; custom.value = data.lift; }
+    // A name typed in older versions isn't in the list: keep it for this row so refilling doesn't swap the lift.
+    if (!MAIN_LIFTS.includes(data.lift) && !EXTRA_LIFTS.includes(data.lift)) sel.add(new Option(data.lift, data.lift));
+    sel.value = data.lift;
   }
   if (data.sets) row.querySelector('[name="sets"]').value = data.sets;
   if (data.reps) row.querySelector('[name="reps"]').value = data.reps;
@@ -320,12 +295,7 @@ function fillRows(list) {
 // Read the exercise rows. Weights are returned in kg (or undefined if empty).
 function readRows() {
   return [...rowsEl.querySelectorAll(".ex-row")].map((r) => {
-    let lift = r.querySelector('[name="lift"]').value;
-    if (lift === CUSTOM) {
-      const name = r.querySelector('[name="custom"]').value.trim();
-      // Typing a main lift's name under "Other" still counts toward that lift.
-      lift = MAIN_LIFTS.find((k) => LIFT_NAMES[k].toLowerCase() === name.toLowerCase()) || name;
-    }
+    const lift = r.querySelector('[name="lift"]').value;
     const w = parseFloat(r.querySelector('[name="weight"]').value);
     return {
       lift,
@@ -347,7 +317,7 @@ function renderTemplates() {
   const routine = state.routines.find((r) => r.id === state.template);
   document.getElementById("delete-routine").hidden = !routine;
   hintEl.textContent =
-    state.template === "blank" ? "Starting from scratch." :
+    state.template === "blank" ? "Pick the exercises you did and add as many as you need. Save the session as a routine to reuse it." :
     routine ? `Weights are from the last time you did ${routine.name}. Change what's different.` :
     "Filled in from your last session. Change what's different.";
 }
@@ -374,14 +344,6 @@ function applyTemplate(id) {
   renderTemplates();
 }
 
-rowsEl.addEventListener("change", (e) => {
-  if (e.target.name !== "lift") return;
-  const custom = e.target.closest(".ex-row").querySelector('[name="custom"]');
-  const isCustom = e.target.value === CUSTOM;
-  custom.hidden = !isCustom;
-  custom.required = isCustom;
-  if (isCustom) custom.focus();
-});
 rowsEl.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-remove]");
   if (!btn) return;
@@ -417,7 +379,7 @@ document.getElementById("save-routine").addEventListener("click", () => {
 document.getElementById("delete-routine").addEventListener("click", () => {
   state.routines = state.routines.filter((r) => r.id !== state.template);
   store.set(K.routines, state.routines);
-  applyTemplate("last");
+  applyTemplate("blank");
 });
 
 logForm.addEventListener("submit", (e) => {
@@ -459,17 +421,16 @@ document.getElementById("sessions").addEventListener("click", (e) => {
 });
 
 document.getElementById("reset").addEventListener("click", () => {
-  state.sessions = demoSessions();
-  state.routines = demoRoutines();
+  if (!state.sessions.length || !confirm(`Delete all ${state.sessions.length} logged sessions? This can't be undone.`)) return;
+  state.sessions = [];
   store.set(K.sessions, state.sessions);
-  store.set(K.routines, state.routines);
   state.lift = "bench";
-  applyTemplate("last");
+  applyTemplate("blank");
   renderAll();
 });
 
 chartDefaults();
-applyTemplate("last");
+applyTemplate("blank");
 renderAll();
 onThemeChange(renderChart);
 initProfileDialog(renderAll);
